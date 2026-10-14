@@ -1,0 +1,6 @@
+#vscode + mplab ext.
+.vscode/
+_build/
+cmake/
+
+#TODO: Add build files from MPLab application
