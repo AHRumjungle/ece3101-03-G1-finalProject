@@ -37,7 +37,7 @@ jobs:
           mkdir -p "$DFP_DIR"
 
           curl -fL \
-            "https://packs.download.microchip.com/${DFP_NAME}.${DFP_VERSION}.atpack" \
+            "https://packs.download.microchip.com/Microchip.${DFP_NAME}.${DFP_VERSION}.atpack" \
             -o "$RUNNER_TEMP/dfp.atpack"
 
           # An .atpack file is a ZIP archive
