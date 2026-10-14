@@ -1,4 +1,4 @@
-#include <xc8.h>
+#include <xc.h>
 #include "PIC18F46K22-Config.h"
 
 #define XTAL_FREQ 16000000UL   // 16 MHz HFINTOSC
