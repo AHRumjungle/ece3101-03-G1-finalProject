@@ -1,0 +1,56 @@
+name: PIC18F46K22 XC8 Build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compile PIC18F46K22
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up XC8
+        uses: usimd/setup-xc-action@v1
+        with:
+          compiler: xc8
+          version: '3.10'
+
+      - name: Compile firmware
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p build
+
+          # Find every C source file
+          mapfile -d '' SOURCES < <(
+            find microcontrollerSRC -type f -name '*.c' -print0
+          )
+
+          if [ "${#SOURCES[@]}" -eq 0 ]; then
+            echo "ERROR: No C source files found!"
+            exit 1
+          fi
+
+          echo "Found ${#SOURCES[@]} C source files."
+
+          # Compile and link for PIC18F46K22
+          xc8-cc \
+            -mcpu=18F46K22 \
+            -ImicrocontrollerSRC \
+            "${SOURCES[@]}" \
+            -o build/firmware.elf
+
+          echo "SUCCESS: Compilation completed!"
+
+      - name: Verify build output
+        run: test -s build/firmware.elf
