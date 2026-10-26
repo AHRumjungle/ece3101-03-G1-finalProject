@@ -2,5 +2,6 @@
 .vscode/
 _build/
 cmake/
+out/
 
 #TODO: Add build files from MPLab application
