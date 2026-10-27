@@ -20,6 +20,6 @@ int16_t Ultrasonic_ReadDistance(void)
   // calc distance
 
   // temp value unit code is made
-  return -1, 
+  return -1;
 }
   
