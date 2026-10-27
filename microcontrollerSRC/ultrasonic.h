@@ -1,6 +1,5 @@
 #ifndef ULTRASONIC_H
 #define ULTRASONIC_H
-
 #include <stdint.h>
 
 /*
@@ -11,7 +10,6 @@
 * Distance measurements
 * Measure pulses
 * Calculate distance
-* 
 */
 
 /* Set TRIG & ECHO pins */
