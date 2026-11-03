@@ -19,7 +19,8 @@ void initStepper(void){
 
     STEPPER_DIR_PIN_TRIS = 0;
     STEPPER_STEP_PIN_TRIS = 0;
-    STEPPER_LIMIT_PIN_TRIS = 0;
+    STEPPER_LIMIT_PIN_TRIS = 1;
+    
 
     pos = 0;
     isHome = 0;
@@ -98,11 +99,49 @@ void stepTo(int newPos){
 ///
 
 int homeStepper(void){
-    //TODO, add home logic w/ Limit switch
+    int hasFoundHome = 0;
+    for(int i = 0; i < 200 * STEPPER_MS_MULT; i++){
+        if(STEPPER_LIMIT_PIN == 1){
+            hasFoundHome = 1;
+            break;
+        }else{
+            stepCCW();
+        }
+        __delay_us(STEPPER_HOME_COUNTER_CORSE);
+    }
 
-    pos = 0;
-    isHome = 1;
-    return 1;
+    if(hasFoundHome == 0) return 0;
+
+    //Fine Home
+
+    for(int i = 0; i < 10; i++){
+        stepCW();
+    }
+
+    __delay_ms(100);
+    hasFoundHome = 0;
+
+
+    for(int i = 0; i < 40; i++){
+        if(STEPPER_LIMIT_PIN == 1){
+            hasFoundHome = 1;
+            break;
+        }else{
+            stepCCW();
+        }
+        __delay_us(STEPPER_HOME_COUNTER_FINE);
+    }
+
+    //Done
+    __delay_ms(500);
+    
+    isHome = hasFoundHome;
+    
+    if(hasFoundHome){
+        pos = -STEPPER_HOME_POS * STEPPER_MS_MULT;
+        stepTo(0);
+    }
+    return hasFoundHome;
 }
 
 ////

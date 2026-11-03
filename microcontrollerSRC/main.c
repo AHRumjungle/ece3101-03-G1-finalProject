@@ -12,6 +12,8 @@ int main(){
     OSCCON = 0b01110000; //16 MHz HFINTOSC
     OSCTUNE = 0b00000000;
 
+    ANSELD = 0;
+
     initStepper();
     homeStepper();
 
@@ -20,17 +22,17 @@ int main(){
 
     //Basic stepper sequance in main loop. To be replaced
     while(1) {
-        stepTo(200);
+        stepTo(-50);
 
         __delay_ms(SCAN_TIME * 2);
 
-        for(int i = getPos(); i >= 0; i = i - 10){
-            stepTo(i);
-            __delay_ms(SCAN_TIME);
-        }
+        stepTo(50);
 
         __delay_ms(SCAN_TIME * 2);
 
+        stepTo(0);
+
+        __delay_ms(SCAN_TIME * 8);
     }
 
     return 0;

@@ -11,16 +11,23 @@
 #define STEPPER_DIR_PIN LATDbits.LATD1
 
 #define STEPPER_LIMIT_PIN_TRIS TRISDbits.RD2
-#define STEPPER_LIMIT_PIN LATDbits.LATD2
+#define STEPPER_LIMIT_PIN PORTDbits.RD2
 
 #define STEPPER_STEPS_PER_ROTATION 200 //At 1.80 deg per step. Microsteeping divides this by 2,4,8,..
 
 
+//Change to tune home point
+//
+#define STEPPER_HOME_POS 118
+//
+//
+#define STEPPER_MS_MULT 1
+
 //Following in US
-#define STEPPER_NORMAL_COUNTER 5000
-#define STEPPER_HOME_COUNTER_CORSE 5000
-#define STEPPER_HOME_COUNTER_FINE 20000
-#define STEPPER_SINGLE_STEP_COUNTER 10
+#define STEPPER_NORMAL_COUNTER 7500 
+#define STEPPER_HOME_COUNTER_CORSE 10000 
+#define STEPPER_HOME_COUNTER_FINE 100000 
+#define STEPPER_SINGLE_STEP_COUNTER 10 
 
 void initStepper(void);
 
