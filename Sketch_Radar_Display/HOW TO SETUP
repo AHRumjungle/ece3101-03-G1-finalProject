@@ -1,0 +1,15 @@
+Download "processing" from https://processing.org/
+
+Connect the Arduino Uno to your laptop with USB.
+
+Open Arduino IDE and upload the Arduino code.
+
+Close Arduino IDE's Serial Monitor and Serial Plotter.
+
+Open Processing and paste the radar display code.
+
+Run the Processing sketch once and look at its console to find your Arduino's COM port.
+
+Change Serial.list()[0] to the correct port index, or use a specific port name such as "COM3".
+
+Run Processing again.
