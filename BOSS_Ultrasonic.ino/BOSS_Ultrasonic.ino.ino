@@ -1,35 +1,43 @@
 const int trigPin = 9;
 const int echoPin = 10;
+const int ledPin = 7;
+const int buzzerPin = 6;
 
-// set up for sensor
+const int detectionDistance = 20; // cm
+
 void setup() {
   pinMode(trigPin, OUTPUT);
   pinMode(echoPin, INPUT);
+  pinMode(ledPin, OUTPUT);
+  pinMode(buzzerPin, OUTPUT);
+
+  Serial.begin(9600);
 }
 
-// distance in cm
-float getDistance() {
-  // send pulse
+void loop() {
+  // Send ultrasonic pulse
   digitalWrite(trigPin, LOW);
   delayMicroseconds(2);
   digitalWrite(trigPin, HIGH);
   delayMicroseconds(10);
   digitalWrite(trigPin, LOW);
 
-  // measure echo
+  // Measure echo
   long duration = pulseIn(echoPin, HIGH, 30000);
 
-  // -1 if no echo is detected
-  if (duration == 0) {
-    return -1;
+  float distance = duration * 0.0343 / 2;
+
+  // Detect object within 20 cm
+  if (duration > 0 && distance <= detectionDistance) {
+    digitalWrite(ledPin, HIGH);
+    tone(buzzerPin, 1000);
+    Serial.println("Object Detected!");
+  }
+  else {
+    digitalWrite(ledPin, LOW);
+    noTone(buzzerPin);
+    Serial.println("No Object");
   }
 
-  // convert time to distance (cm)
-  return duration * 0.0343 / 2;
-}
-
-void loop() {
-  float distance = getDistance();
-
-  // Motor and display code will be added here
+  delay(100);
 }
