@@ -1,4 +1,5 @@
 #include "BOSS_Ultrasonic.h"
+#include "BOSS_Stepper.h"
 
 void setup() {
     pinMode(LED_BUILTIN, OUTPUT);
@@ -10,13 +11,13 @@ void loop() {
 
     USReturn US = sendUSPulse();
 
+    BossStepper stp(21, 20);
 
-    if(US.detected){
-        digitalWrite(LED_BUILTIN, HIGH);
-    }else{
-        digitalWrite(LED_BUILTIN, LOW);
-    }
+    stp.home();
+
+    if(!stp.stepTo(-100)) digitalWrite(LED_BUILTIN, HIGH);
+    stp.stepTo(0);
+
     
-    delay(500);
     
 }
