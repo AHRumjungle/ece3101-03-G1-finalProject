@@ -1,12 +1,14 @@
 #include "BOSS_Stepper.h"
 
 
-BossStepper::BossStepper(int newStepPin, int newDirPin){
+BossStepper::BossStepper(uint8_t newStepPin, uint8_t newDirPin, uint8_t newHomePin){
     stepPin = newStepPin;
     dirPin = newDirPin;
+    homePin = newHomePin;
 
     pinMode(stepPin, OUTPUT);
     pinMode(dirPin, OUTPUT);
+    pinMode(homePin, OUTPUT);
 
     isHome = false;
 }
@@ -83,3 +85,9 @@ void BossStepper::home(){
     pos = 0;
     isHome = true;
 }
+
+////
+
+int16_t BossStepper::getPos(){
+    return pos;
+} 

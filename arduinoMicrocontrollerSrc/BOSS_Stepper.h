@@ -4,15 +4,15 @@
 #define BOSS_STEPPER
 
 #define SINGLE_STEP_DELAY_US 1000
-#define MULTI_STEP_DELAY_US 10000
+#define MULTI_STEP_DELAY_US 5000
 
 class BossStepper {
     public:
-    BossStepper(int newStepPin, int newDirPin);
+    BossStepper(uint8_t newStepPin, uint8_t newDirPin, uint8_t newHomePin);
 
     ~BossStepper();
 
-    int getPos();
+    int16_t getPos();
 
     void stepCW();
     void stepCCW();
@@ -25,6 +25,7 @@ class BossStepper {
     
     uint8_t stepPin;
     uint8_t dirPin;
+    uint8_t homePin;
 
     int16_t pos;
 
