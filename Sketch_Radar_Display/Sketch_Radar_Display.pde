@@ -75,6 +75,8 @@ void draw() {
 void serialEvent(Serial p) {
   String data = p.readStringUntil('\n');
 
+  print(data + "\n");
+
   if (data != null) {
     String[] values = split(trim(data), ',');
 
