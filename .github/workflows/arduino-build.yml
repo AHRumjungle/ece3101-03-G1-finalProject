@@ -33,4 +33,4 @@ jobs:
         run: |
           arduino-cli compile \
             --fqbn arduino:avr:uno \
-            newMicrocontrollerSrc
+            arduinoMicrocontrollerSrc
