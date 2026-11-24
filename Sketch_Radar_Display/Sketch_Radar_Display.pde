@@ -1,98 +1,301 @@
 
-import processing.serial.*;
+import pygame
+import math
 
-Serial port;
+# ------------------------------------------------
+# 1. INITIALIZE PYGAME
+# ------------------------------------------------
+pygame.init()
 
-int angle = 90;
-int distance = 0;
-int[] readings = new int[181];
+WIDTH = 1000
+HEIGHT = 650
 
-void setup() {
-  size(800, 500);
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Ultrasonic Radar Display")
 
-  // Check the console for available ports
-  printArray(Serial.list());
+clock = pygame.time.Clock()
 
-  // Change 0 to your Arduino's port index
-  port = new Serial(this, Serial.list()[0], 9600);
-  port.bufferUntil('\n');
-}
+# ------------------------------------------------
+# 2. DEFINE COLORS
+# ------------------------------------------------
+BLACK = (0, 0, 0)
+GREEN = (0, 255, 0)
+DARK_GREEN = (0, 100, 0)
+RED = (255, 0, 0)
 
-void draw() {
-  background(0);
+# ------------------------------------------------
+# 3. RADAR SETTINGS
+# ------------------------------------------------
+CENTER_X = WIDTH // 2
+CENTER_Y = HEIGHT - 75
 
-  float cx = width / 2;
-  float cy = height - 65;
-  float radius = 340;
+MAX_RADIUS = 400
+MAX_DISTANCE = 100
 
-  // Radar grid
-  stroke(0, 120, 0);
-  noFill();
+font = pygame.font.SysFont("Arial", 18)
 
-  for (int r = 85; r <= 340; r += 85) {
-    arc(cx, cy, 2*r, 2*r, PI, TWO_PI);
-  }
+# Simulated objects (angle, distance in cm)
+objects = [
+    (30, 40),
+    (75, 65),
+    (140, 25)
+]
 
-  line(cx-radius, cy, cx+radius, cy);
+# How long detected objects remain visible
+DETECTION_HOLD_MS = 2000
 
-  for (int a = 0; a <= 180; a += 30) {
-    float x = cx + radius*cos(radians(a));
-    float y = cy - radius*sin(radians(a));
-    line(cx, cy, x, y);
-  }
+# Store detected objects
+detections = {}
 
-  // Detected objects
-  stroke(255, 0, 0);
-  strokeWeight(8);
+# Store the most recently detected object
+last_detection = None
 
-  for (int a = 0; a <= 180; a++) {
-    if (readings[a] > 0 && readings[a] <= 60) {
-      float r = readings[a] * radius / 60;
-      float x = cx + r*cos(radians(a));
-      float y = cy - r*sin(radians(a));
-      point(x, y);
-    }
-  }
+# ------------------------------------------------
+# 4. DRAW RADAR GRID
+# ------------------------------------------------
+def draw_grid():
 
-  // Sweeping line
-  stroke(0, 255, 0);
-  strokeWeight(3);
+    # Draw semicircular distance rings
+    for radius in [100, 200, 300, 400]:
 
-  float x = cx + radius*cos(radians(angle));
-  float y = cy - radius*sin(radians(angle));
-  line(cx, cy, x, y);
+        points = []
 
-  // Information
-  fill(0, 255, 0);
-  textSize(22);
-  text("B.O.S.S. RADAR SYSTEM", 20, 35);
+        for angle in range(181):
 
-  textSize(18);
-  text("Angle: " + angle + " degrees", 20, 65);
-  text("Distance: " + distance + " cm", 20, 90);
-}
+            radians = math.radians(angle)
 
-void serialEvent(Serial p) {
-  String data = p.readStringUntil('\n');
+            x = CENTER_X + radius * math.cos(radians)
+            y = CENTER_Y - radius * math.sin(radians)
 
-  print(data + "\n");
+            points.append((int(x), int(y)))
 
-  if (data != null) {
-    String[] values = split(trim(data), ',');
+        pygame.draw.lines(
+            screen, DARK_GREEN, False, points, 2
+        )
 
-    if (values.length == 2) {
-      try {
-        int newAngle = Integer.parseInt(values[0]);
-        int newDistance = Integer.parseInt(values[1]);
+        # Display distance labels
+        distance = int(radius / MAX_RADIUS * MAX_DISTANCE)
 
-        if (newAngle >= 0 && newAngle <= 180) {
-          angle = newAngle;
-          distance = newDistance;
-          readings[angle] = distance;
-        }
-      } catch (NumberFormatException e) {
-        // Ignore malformed data
-      }
-    }
-  }
-}
+        label = font.render(
+            f"{distance} cm", True, GREEN
+        )
+
+        screen.blit(
+            label,
+            (CENTER_X + 10, CENTER_Y - radius - 25)
+        )
+
+    # Draw angle lines and labels
+    for angle in range(0, 181, 30):
+
+        radians = math.radians(angle)
+
+        end_x = CENTER_X + MAX_RADIUS * math.cos(radians)
+        end_y = CENTER_Y - MAX_RADIUS * math.sin(radians)
+
+        pygame.draw.line(
+            screen,
+            DARK_GREEN,
+            (CENTER_X, CENTER_Y),
+            (int(end_x), int(end_y)),
+            2
+        )
+
+        angle_label = font.render(
+            f"{angle}°", True, GREEN
+        )
+
+        label_radius = MAX_RADIUS + 25
+
+        label_x = CENTER_X + label_radius * math.cos(radians)
+        label_y = CENTER_Y - label_radius * math.sin(radians)
+
+        label_rect = angle_label.get_rect(
+            center=(int(label_x), int(label_y))
+        )
+
+        screen.blit(angle_label, label_rect)
+
+    # Draw horizontal baseline
+    pygame.draw.line(
+        screen,
+        GREEN,
+        (CENTER_X - MAX_RADIUS, CENTER_Y),
+        (CENTER_X + MAX_RADIUS, CENTER_Y),
+        2
+    )
+
+# ------------------------------------------------
+# 5. DRAW SCANNING LINE
+# ------------------------------------------------
+def draw_scan_line(angle):
+
+    radians = math.radians(angle)
+
+    end_x = CENTER_X + MAX_RADIUS * math.cos(radians)
+    end_y = CENTER_Y - MAX_RADIUS * math.sin(radians)
+
+    pygame.draw.line(
+        screen,
+        GREEN,
+        (CENTER_X, CENTER_Y),
+        (int(end_x), int(end_y)),
+        3
+    )
+
+# ------------------------------------------------
+# 6. CHECK FOR SIMULATED OBJECT DETECTIONS
+# ------------------------------------------------
+def update_simulated_detections(angle):
+
+    global last_detection
+
+    # Get the current time in milliseconds
+    current_time = pygame.time.get_ticks()
+
+    # Check whether the scan reaches an object
+    for object_angle, distance in objects:
+
+        if abs(angle - object_angle) <= 0.5:
+
+            # Store detected object and time
+            detections[object_angle] = (
+                distance,
+                current_time
+            )
+
+            # Save the latest detection
+            last_detection = (
+                object_angle,
+                distance,
+                current_time
+            )
+
+    # Remove old detections after 2 seconds
+    for object_angle in list(detections):
+
+        distance, detected_time = detections[object_angle]
+
+        if current_time - detected_time > DETECTION_HOLD_MS:
+            del detections[object_angle]
+
+# ------------------------------------------------
+# 7. DRAW DETECTED OBJECTS
+# ------------------------------------------------
+def draw_objects():
+
+    # Only draw objects that have been detected
+    for angle, (distance, detected_time) in detections.items():
+
+        # Convert distance into pixels
+        radius = (distance / MAX_DISTANCE) * MAX_RADIUS
+
+        # Convert angle into radians
+        radians = math.radians(angle)
+
+        # Calculate coordinates
+        x = CENTER_X + radius * math.cos(radians)
+        y = CENTER_Y - radius * math.sin(radians)
+
+        # Draw a red detection dot
+        pygame.draw.circle(
+            screen,
+            RED,
+            (int(x), int(y)),
+            7
+        )
+
+# ------------------------------------------------
+# 8. DISPLAY ANGLE AND DISTANCE
+# ------------------------------------------------
+def draw_information(angle):
+
+    # Display current scanning angle
+    angle_text = font.render(
+        f"Scanning Angle: {angle}°",
+        True,
+        GREEN
+    )
+
+    screen.blit(angle_text, (30, 610))
+
+    # Check if a recent detection exists
+    if last_detection is not None:
+
+        object_angle, distance, detected_time = last_detection
+
+        elapsed = pygame.time.get_ticks() - detected_time
+
+        if elapsed <= DETECTION_HOLD_MS:
+            message = (
+                f"Last Detection: {distance} cm "
+                f"at {object_angle}°"
+            )
+        else:
+            message = "Last Detection: None"
+
+    else:
+        message = "Last Detection: None"
+
+    distance_text = font.render(message, True, RED)
+
+    screen.blit(distance_text, (325, 610))
+
+# ------------------------------------------------
+# 9. SCANNING SETTINGS
+# ------------------------------------------------
+scan_angle = 0
+scan_direction = 1
+SCAN_SPEED = 1
+
+running = True
+
+# ------------------------------------------------
+# 10. MAIN PROGRAM LOOP
+# ------------------------------------------------
+while running:
+
+    # Check whether the window is closed
+    for event in pygame.event.get():
+
+        if event.type == pygame.QUIT:
+            running = False
+
+    # Clear the previous frame
+    screen.fill(BLACK)
+
+    # Check for simulated detections
+    update_simulated_detections(scan_angle)
+
+    # Draw radar grid
+    draw_grid()
+
+    # Draw detected objects
+    draw_objects()
+
+    # Draw green scanning line
+    draw_scan_line(scan_angle)
+
+    # Display angle and distance
+    draw_information(scan_angle)
+
+    # Update scanning angle
+    scan_angle += SCAN_SPEED * scan_direction
+
+    # Reverse direction at 180 degrees
+    if scan_angle >= 180:
+        scan_angle = 180
+        scan_direction = -1
+
+    # Reverse direction at 0 degrees
+    elif scan_angle <= 0:
+        scan_angle = 0
+        scan_direction = 1
+
+    # Update screen
+    pygame.display.flip()
+
+    # Maintain approximately 60 FPS
+    clock.tick(60)
+
+pygame.quit()
