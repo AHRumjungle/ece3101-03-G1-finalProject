@@ -6,6 +6,8 @@
 #define SINGLE_STEP_DELAY_US 1000
 #define MULTI_STEP_DELAY_US 5000
 
+#define HOME_OFFSET 474
+
 class BossStepper {
     public:
     BossStepper(uint8_t newStepPin, uint8_t newDirPin, uint8_t newHomePin);

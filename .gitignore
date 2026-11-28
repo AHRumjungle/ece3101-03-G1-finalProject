@@ -4,4 +4,4 @@ _build/
 cmake/
 out/
 
-#TODO: Add build files from MPLab application
+__pycache__/

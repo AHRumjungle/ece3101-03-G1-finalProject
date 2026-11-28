@@ -8,7 +8,7 @@ BossStepper::BossStepper(uint8_t newStepPin, uint8_t newDirPin, uint8_t newHomeP
 
     pinMode(stepPin, OUTPUT);
     pinMode(dirPin, OUTPUT);
-    pinMode(homePin, OUTPUT);
+    pinMode(homePin, INPUT);
 
     isHome = false;
 }
@@ -80,9 +80,28 @@ bool BossStepper::stepTo(int16_t newPos){
 ////
 
 void BossStepper::home(){
-    //TODO: Make Home
 
-    pos = 0;
+    //Corse Find
+    while(digitalRead(homePin) == LOW){
+        stepCCW();
+
+        delay(10);
+    }
+
+    for(int i = 0; i < 20; i++){
+        stepCW();
+        delay(10);
+    }
+
+    //Fine Find
+    while(digitalRead(homePin) == LOW){
+        stepCCW();
+
+        delay(25);
+    }
+
+
+    pos = -HOME_OFFSET;
     isHome = true;
 }
 

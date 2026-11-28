@@ -3,7 +3,7 @@
 
 #define STP_STEP_PIN 21
 #define STP_DIR_PIN 20
-#define STP_HOME_PIN 19
+#define STP_HOME_PIN 7
 
 void sendUSData(USReturn data);
 
@@ -22,7 +22,7 @@ void setup() {
 
     stp.home();
 
-    stp.stepTo(-100);
+    stp.stepTo(-200);
 }
 
 void loop() {
