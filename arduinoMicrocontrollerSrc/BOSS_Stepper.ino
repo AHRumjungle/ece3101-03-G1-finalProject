@@ -79,13 +79,17 @@ bool BossStepper::stepTo(int16_t newPos){
 
 ////
 
-void BossStepper::home(){
+bool BossStepper::home(){
 
     //Corse Find
+    int timeout = 0;
     while(digitalRead(homePin) == LOW){
         stepCCW();
 
         delay(10);
+
+        timeout++;
+        if(timeout > 1000) return false;
     }
 
     for(int i = 0; i < 20; i++){
@@ -94,15 +98,20 @@ void BossStepper::home(){
     }
 
     //Fine Find
+    timeout = 0;
     while(digitalRead(homePin) == LOW){
         stepCCW();
 
         delay(25);
+
+        timeout++;
+        if(timeout > 40) return false;
     }
 
 
     pos = -HOME_OFFSET;
     isHome = true;
+    return true;
 }
 
 ////

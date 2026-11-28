@@ -21,7 +21,8 @@ class BossStepper {
 
     bool stepTo(int16_t newPos);
 
-    void home();
+    //Returns True if homed
+    bool home();
 
     private:
     

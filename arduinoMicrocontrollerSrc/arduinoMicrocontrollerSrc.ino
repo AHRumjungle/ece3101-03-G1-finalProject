@@ -16,11 +16,16 @@ void setup() {
     setupUS();
 
     digitalWrite(LED_BUILTIN, HIGH);
-    delay(3000);
-    digitalWrite(LED_BUILTIN, LOW);
     delay(1000);
+    digitalWrite(LED_BUILTIN, LOW);
+    delay(100);
 
-    stp.home();
+    if(!stp.home()){
+        while(true){
+            delay(100);
+            //Latch if home is improper
+        }
+    }
 
     stp.stepTo(-200);
 }
