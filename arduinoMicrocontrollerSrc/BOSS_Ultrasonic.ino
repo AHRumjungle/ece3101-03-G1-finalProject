@@ -21,7 +21,7 @@ USReturn sendUSPulse() {
   digitalWrite(US_TRIGPIN, LOW);
 
   // Measure echo
-  long duration = pulseIn(US_ECHOPIN, HIGH, 10000);
+  long duration = pulseIn(US_ECHOPIN, HIGH, US_TIMEOUT_US);
 
   returnData.distance = duration * 0.0343 / 2;
 

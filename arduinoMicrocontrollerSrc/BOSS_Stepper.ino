@@ -111,6 +111,10 @@ bool BossStepper::home(){
 
     pos = -HOME_OFFSET;
     isHome = true;
+
+    //Step back a couple to prevent homing issues if stuck on switch
+    BossStepper::stepTo(-HOME_OFFSET + 10);
+    
     return true;
 }
 
